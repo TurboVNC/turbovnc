@@ -104,6 +104,9 @@ the TurboVNC Viewer using the command line.  A new Java system property
 22. The TurboVNC Server's built-in WebSocket proxy now works on big-endian
 systems.
 
+23. Fixed an issue in the TurboVNC Viewer whereby the "Send to VNC server"
+button in the clipboard dialog had no apparent effect.
+
 
 3.1.4
 =====
