@@ -499,7 +499,8 @@ class DesktopWindow extends JPanel implements Runnable, MouseListener,
         cb = Toolkit.getDefaultToolkit().getSystemSelection();
       if (cb == null)
         cb = Toolkit.getDefaultToolkit().getSystemClipboard();
-      if (cb != null && cc.params.sendClipboard.get()) {
+      if (cb != null && cc.params.sendClipboard.get() &&
+          !cc.params.viewOnly.get()) {
         Transferable t = cb.getContents(null);
         if (t == null || !t.isDataFlavorSupported(DataFlavor.stringFlavor))
           return;

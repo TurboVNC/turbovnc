@@ -1,5 +1,5 @@
-/* Copyright (C) 2012, 2014, 2016, 2018, 2020-2024 D. R. Commander.
- *                                                 All Rights Reserved.
+/* Copyright (C) 2012, 2014, 2016, 2018, 2020-2024, 2026 D. R. Commander.
+ *                                                       All Rights Reserved.
  * Copyright 2019 Pierre Ossman for Cendio AB
  * Copyright (C) 2011-2012 Brian P. Hinz
  * Copyright (C) 2002-2005 RealVNC Ltd.  All Rights Reserved.
@@ -443,7 +443,7 @@ public abstract class CConnection extends CMsgHandler {
 
   public void announceClipboard(boolean available)
   {
-    if (!params.sendClipboard.get())
+    if (!params.sendClipboard.get() || params.viewOnly.get())
       return;
 
     hasLocalClipboard = available;
@@ -482,7 +482,7 @@ public abstract class CConnection extends CMsgHandler {
 
   void handleClipboardNotify(int flags)
   {
-    if (!params.recvClipboard.get())
+    if (!params.recvClipboard.get() || params.viewOnly.get())
       return;
 
     serverClipboard = null;
@@ -497,7 +497,7 @@ public abstract class CConnection extends CMsgHandler {
 
   void handleClipboardPeek(int flags)
   {
-    if (!params.sendClipboard.get())
+    if (!params.sendClipboard.get() || params.viewOnly.get())
       return;
 
     if ((cp.clipboardFlags() & RFB.EXTCLIP_ACTION_NOTIFY) != 0)
@@ -507,7 +507,7 @@ public abstract class CConnection extends CMsgHandler {
 
   void handleClipboardProvide(int flags, int[] lengths, byte[][] buffers)
   {
-    if (!params.recvClipboard.get())
+    if (!params.recvClipboard.get() || params.viewOnly.get())
       return;
 
     if ((flags & RFB.EXTCLIP_FORMAT_UTF8) == 0) {
@@ -528,7 +528,7 @@ public abstract class CConnection extends CMsgHandler {
 
   void handleClipboardRequest(int flags)
   {
-    if (!params.sendClipboard.get())
+    if (!params.sendClipboard.get() || params.viewOnly.get())
       return;
 
     if ((flags & RFB.EXTCLIP_FORMAT_UTF8) == 0) {
@@ -548,7 +548,7 @@ public abstract class CConnection extends CMsgHandler {
 
   public void requestClipboard()
   {
-    if (!params.recvClipboard.get())
+    if (!params.recvClipboard.get() || params.viewOnly.get())
       return;
 
     if (serverClipboard != null) {
@@ -566,7 +566,7 @@ public abstract class CConnection extends CMsgHandler {
 
   public void sendClipboardData(String data)
   {
-    if (!params.sendClipboard.get())
+    if (!params.sendClipboard.get() || params.viewOnly.get())
       return;
 
     if ((cp.clipboardFlags() & RFB.EXTCLIP_ACTION_PROVIDE) != 0) {
@@ -598,7 +598,7 @@ public abstract class CConnection extends CMsgHandler {
 
   public void serverCutText(String str)
   {
-    if (!params.recvClipboard.get())
+    if (!params.recvClipboard.get() || params.viewOnly.get())
       return;
 
     hasLocalClipboard = false;

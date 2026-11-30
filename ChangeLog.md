@@ -6,6 +6,9 @@
 1. Fixed an issue in the TurboVNC Viewer whereby the "Send to VNC server"
 button in the clipboard dialog had no apparent effect.
 
+2. The TurboVNC Viewer no longer sends or receives clipboard updates in
+view-only mode.
+
 
 3.3.2
 =====
