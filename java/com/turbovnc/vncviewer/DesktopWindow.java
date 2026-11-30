@@ -1,4 +1,4 @@
-/* Copyright (C) 2010, 2012-2013, 2015-2018, 2020-2025 D. R. Commander.
+/* Copyright (C) 2010, 2012-2013, 2015-2018, 2020-2026 D. R. Commander.
  *                                                     All Rights Reserved.
  * Copyright (C) 2011-2013 Brian P. Hinz
  * Copyright (C) 2009 Paul Donohue.  All Rights Reserved.
@@ -496,7 +496,8 @@ class DesktopWindow extends JPanel implements Runnable, MouseListener,
         cb = Toolkit.getDefaultToolkit().getSystemSelection();
       if (cb == null)
         cb = Toolkit.getDefaultToolkit().getSystemClipboard();
-      if (cb != null && cc.params.sendClipboard.get()) {
+      if (cb != null && cc.params.sendClipboard.get() &&
+          !cc.params.viewOnly.get()) {
         Transferable t = cb.getContents(null);
         if (t == null || !t.isDataFlavorSupported(DataFlavor.stringFlavor))
           return;

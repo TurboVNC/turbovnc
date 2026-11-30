@@ -54,6 +54,8 @@ class ClipboardDialog extends Dialog implements ActionListener {
     sendButton = new JButton("Send to VNC server");
     pb.add(sendButton);
     sendButton.addActionListener(this);
+    sendButton.setEnabled(cc.params.sendClipboard.get() &&
+                          !cc.params.viewOnly.get());
     cancelButton = new JButton("Cancel");
     pb.add(cancelButton);
     cancelButton.addActionListener(this);

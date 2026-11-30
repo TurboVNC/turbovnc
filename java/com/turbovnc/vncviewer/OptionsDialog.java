@@ -1,4 +1,4 @@
-/* Copyright (C) 2012-2018, 2020-2025 D. R. Commander.  All Rights Reserved.
+/* Copyright (C) 2012-2018, 2020-2026 D. R. Commander.  All Rights Reserved.
  * Copyright (C) 2011-2013 Brian P. Hinz
  * Copyright (C) 2002-2005 RealVNC Ltd.  All Rights Reserved.
  *
@@ -380,7 +380,7 @@ class OptionsDialog extends Dialog implements ActionListener, ChangeListener,
     JPanel inputPanel = new JPanel(new GridBagLayout());
     inputPanel.setBorder(BorderFactory.createTitledBorder("Input"));
 
-    viewOnly = new JCheckBox("View only (ignore mouse & keyboard)");
+    viewOnly = new JCheckBox("View only");
     viewOnly.addItemListener(this);
     viewOnly.setEnabled(params.viewOnlyControl.get());
 
