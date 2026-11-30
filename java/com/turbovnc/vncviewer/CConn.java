@@ -840,7 +840,7 @@ public final class CConn extends CConnection implements UserPasswdGetter,
   // RFB thread
   public void handleClipboardAnnounce(boolean available)
   {
-    if (!params.recvClipboard.get())
+    if (!params.recvClipboard.get() || params.viewOnly.get())
       return;
 
     if (!available) {
@@ -855,7 +855,7 @@ public final class CConn extends CConnection implements UserPasswdGetter,
   // RFB thread
   public void handleClipboardData(String data)
   {
-    if (!params.recvClipboard.get())
+    if (!params.recvClipboard.get() || params.viewOnly.get())
       return;
 
     vlog.debug("Got clipboard data (" + data.length() + " characters)");
@@ -866,7 +866,7 @@ public final class CConn extends CConnection implements UserPasswdGetter,
   // RFB thread
   public void handleClipboardRequest()
   {
-    if (!params.sendClipboard.get())
+    if (!params.sendClipboard.get() || params.viewOnly.get())
       return;
 
     String contents = clipboardDialog.getContents();
@@ -1834,7 +1834,8 @@ public final class CConn extends CConnection implements UserPasswdGetter,
         reconfigure = true;
     }
 
-    clipboardDialog.setSendingEnabled(params.sendClipboard.get());
+    clipboardDialog.setSendingEnabled(params.sendClipboard.get() &&
+                                      !params.viewOnly.get());
     menu.updateMenuKey();
 
     if (Utils.osGrab() && Helper.isAvailable()) {
@@ -2009,6 +2010,8 @@ public final class CConn extends CConnection implements UserPasswdGetter,
   public void toggleViewOnly() {
     params.viewOnly.set(!params.viewOnly.get());
     menu.viewOnly.setSelected(params.viewOnly.get());
+    clipboardDialog.setSendingEnabled(params.sendClipboard.get() &&
+                                      !params.viewOnly.get());
     if (viewport != null) {
       viewport.updateMacMenuViewOnly();
       if (params.toolbar.get() && !params.fullScreen.get()) {

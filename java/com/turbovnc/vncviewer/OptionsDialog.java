@@ -374,7 +374,7 @@ class OptionsDialog extends Dialog implements ActionListener, ChangeListener,
     JPanel inputPanel = new JPanel(new GridBagLayout());
     inputPanel.setBorder(BorderFactory.createTitledBorder("Input"));
 
-    viewOnly = new JCheckBox("View only (ignore mouse & keyboard)");
+    viewOnly = new JCheckBox("View only");
     viewOnly.addItemListener(this);
 
     Dialog.addGBComponent(viewOnly, inputPanel,
