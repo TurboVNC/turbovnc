@@ -1,3 +1,12 @@
+3.3.3
+=====
+
+### Significant changes relative to 3.3.2:
+
+1. Fixed an issue in the TurboVNC Viewer whereby the "Send to VNC server"
+button in the clipboard dialog had no apparent effect.
+
+
 3.3.2
 =====
 
