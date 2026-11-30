@@ -76,6 +76,9 @@ v2.2.5, which fixes several minor bugs.
 16. The TurboVNC Server's built-in WebSocket proxy now works on big-endian
 systems.
 
+17. Fixed an issue in the TurboVNC Viewer whereby the "Send to VNC server"
+button in the clipboard dialog had no apparent effect.
+
 
 3.2.1
 =====

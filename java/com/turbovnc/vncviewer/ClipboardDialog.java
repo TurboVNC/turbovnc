@@ -1,5 +1,5 @@
-/* Copyright (C) 2014-2015, 2018, 2020, 2022 D. R. Commander.
- *                                           All Rights Reserved.
+/* Copyright (C) 2014-2015, 2018, 2020, 2022, 2026 D. R. Commander.
+ *                                                 All Rights Reserved.
  * Copyright (C) 2011-2013 Brian P. Hinz
  * Copyright (C) 2002-2005 RealVNC Ltd.  All Rights Reserved.
  *
@@ -120,7 +120,8 @@ class ClipboardDialog extends Dialog implements ActionListener {
     if (s instanceof JButton && (JButton)s == clearButton) {
       textArea.setText(new String(""));
     } else if (s instanceof JButton && (JButton)s == sendButton) {
-      cc.sendClipboardData(textArea.getText());
+      setClipboard(textArea.getText());
+      cc.announceClipboard(true);
       endDialog();
     } else if (s instanceof JButton && (JButton)s == cancelButton) {
       endDialog();
