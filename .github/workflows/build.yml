@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  LJT_VERSION: 3.1.4.1
-  LJT_GPG_KEY: https://raw.githubusercontent.com/libjpeg-turbo/repo/main/LJT-GPG-KEY
+  LJT_VERSION: 3.1.5
+  LJT_GPG_KEY: https://raw.githubusercontent.com/libjpeg-turbo/repo/main/LJTPR-GPG-KEY
 
 jobs:
   linux:
@@ -17,7 +17,7 @@ jobs:
       - name: Set global environment variables
         run: |
           echo "BRANCH=${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}" >$GITHUB_ENV
-          echo "LJT_URL=https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LJT_VERSION" >>$GITHUB_ENV
+          echo "LJT_URL=https://s3.amazonaws.com/libjpeg-turbo-pr/3.1.x/linux" >>$GITHUB_ENV
       - name: Check out code
         uses: actions/checkout@v4
       - name: Set up build
@@ -60,7 +60,7 @@ jobs:
       - name: Set global environment variables
         run: |
           echo "BRANCH=${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}" >$GITHUB_ENV
-          echo "LJT_URL=https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LJT_VERSION" >>$GITHUB_ENV
+          echo "LJT_URL=https://s3.amazonaws.com/libjpeg-turbo-pr/3.1.x/linux" >>$GITHUB_ENV
       - name: Check out code
         uses: actions/checkout@v4
       - name: Set up build
@@ -89,7 +89,7 @@ jobs:
       - name: Set global environment variables
         run: |
           echo "BRANCH=${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}" >$GITHUB_ENV
-          echo "LJT_URL=https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LJT_VERSION" >>$GITHUB_ENV
+          echo "LJT_URL=https://s3.amazonaws.com/libjpeg-turbo-pr/3.1.x/macos" >>$GITHUB_ENV
       - name: Check out code
         uses: actions/checkout@v4
       - name: Set up build
@@ -138,7 +138,7 @@ jobs:
           else
             echo "BRANCH=${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}" >$GITHUB_ENV
           fi
-          echo "LJT_URL=https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LJT_VERSION" >>$GITHUB_ENV
+          echo "LJT_URL=https://s3.amazonaws.com/libjpeg-turbo-pr/3.1.x/windows" >>$GITHUB_ENV
       - name: Cache installers
         uses: actions/cache@v4
         with:
