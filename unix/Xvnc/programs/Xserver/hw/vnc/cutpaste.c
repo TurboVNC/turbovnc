@@ -810,6 +810,7 @@ void rfbReadExtClipboard(rfbClientPtr cl, int len)
   if (zlibInit) inflateEnd(&zs);
   free(compressedBuf);
   for (i = 0; i < 16; i++) free(uncompressedBufs[i]);
+  CHECK_CLIENT_PTR(cl, return)
   rfbCloseClient(cl);
 }
 
