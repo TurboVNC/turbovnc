@@ -9,6 +9,11 @@ button in the clipboard dialog had no apparent effect.
 2. The TurboVNC Viewer no longer sends or receives clipboard updates in
 view-only mode.
 
+3. Fixed a double free in the TurboVNC Server that occurred when a viewer with
+full-control credentials closed the connection after sending an incomplete
+Extended Clipboard message.  The issue was not reproducible with a normal VNC
+viewer, nor was it possible for an unauthenticated or view-only user to exploit
+it.  Thus, the fix was essentially a hardening measure.
 
 3.3.2
 =====
