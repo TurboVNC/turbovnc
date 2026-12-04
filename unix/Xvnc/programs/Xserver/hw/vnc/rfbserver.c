@@ -1208,13 +1208,28 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
     {
       RegionRec tmpRegion;
       BoxRec box;
+      CARD16 x, y, w, h;
+      ScreenPtr pScreen = screenInfo.screens[0];
 
       READ(((char *)&msg) + 1, sz_rfbFramebufferUpdateRequestMsg - 1)
 
-      box.x1 = Swap16IfLE(msg.fur.x);
-      box.y1 = Swap16IfLE(msg.fur.y);
-      box.x2 = box.x1 + Swap16IfLE(msg.fur.w);
-      box.y2 = box.y1 + Swap16IfLE(msg.fur.h);
+      x = Swap16IfLE(msg.fur.x);
+      y = Swap16IfLE(msg.fur.y);
+      w = Swap16IfLE(msg.fur.w);
+      h = Swap16IfLE(msg.fur.h);
+      if (x > pScreen->width - 1 || y > pScreen->height - 1 ||
+          x + w > pScreen->width || y + h > pScreen->height) {
+        RFBLOGID("WARNING: Framebuffer update request at %d,%d with dimensions %dx%d has been clipped to the screen boundaries\n",
+                 x, y, w, h);
+        if (x > pScreen->width - 1) x = pScreen->width - 1;
+        if (y > pScreen->height - 1) y = pScreen->height - 1;
+        if (x + w > pScreen->width) w = pScreen->width - x;
+        if (y + h > pScreen->height) h = pScreen->height - y;
+      }
+      box.x1 = x;
+      box.y1 = y;
+      box.x2 = box.x1 + w;
+      box.y2 = box.y1 + h;
       SAFE_REGION_INIT(pScreen, &tmpRegion, &box, 0);
 
       if (!msg.fur.incremental || !cl->continuousUpdates)
