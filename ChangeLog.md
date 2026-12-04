@@ -88,6 +88,17 @@ Extended Clipboard message.  The issue was not reproducible with a normal VNC
 viewer, nor was it possible for an unauthenticated or view-only user to exploit
 it.  Thus, the fix was essentially a hardening measure.
 
+20. Fixed a buffer under-read in the TurboVNC Server that occurred when a
+viewer with full-control or view-only credentials sent a framebuffer update
+request with an X or Y value larger than 32767.  The server cast this value to
+a signed 16-bit integer, so it was interpreted as a negative number, causing
+the encoders to read below the virtual framebuffer.  However, in practice this
+did not crash the server.  Also, the value was re-cast to an unsigned 16-bit
+integer when the subsequent framebuffer update was sent, which caused normal
+VNC viewers to reject the update.  The issue was not reproducible with a normal
+VNC viewer, nor was it possible for an unauthenticated user to exploit it.
+Thus, the fix was essentially a hardening measure.
+
 
 3.2.1
 =====
