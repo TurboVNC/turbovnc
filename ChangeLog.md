@@ -26,6 +26,11 @@ VNC viewers to reject the update.  The issue was not reproducible with a normal
 VNC viewer, nor was it possible for an unauthenticated user to exploit it.
 Thus, the fix was essentially a hardening measure.
 
+5. Hardened the TurboVNC Server against computing environments that may
+erroneously attempt to specify a non-existent or incomplete VNC password file
+using the `-rfbauth` argument to Xvnc, which caused Xvnc to accept a blank VNC
+password if more than one security type was enabled.
+
 
 3.3.2
 =====
