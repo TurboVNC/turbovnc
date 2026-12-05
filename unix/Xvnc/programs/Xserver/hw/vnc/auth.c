@@ -1519,10 +1519,9 @@ void rfbVncAuthProcessResponse(rfbClientPtr cl)
         rfbClientAuthFailed(cl, "The server could not read the VNC password file");
         return;
       }
-    }
-
-    ok = CheckResponse(cl, numPasswords, passwdFullControl, passwdViewOnly,
-                       response);
+    } else
+      ok = CheckResponse(cl, numPasswords, passwdFullControl, passwdViewOnly,
+                         response);
   }
 
   if (ok) {
