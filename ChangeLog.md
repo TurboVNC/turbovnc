@@ -31,6 +31,10 @@ erroneously attempt to specify a non-existent or incomplete VNC password file
 using the `-rfbauth` argument to Xvnc, which caused Xvnc to accept a blank VNC
 password if more than one security type was enabled.
 
+6. Fixed a NULL dereference and subsequent segfault in the TurboVNC Server that
+occurred if a specially-crafted client sent a WebSocket upgrade request without
+a `Sec-WebSocket-Key` header field.
+
 
 3.3.2
 =====
