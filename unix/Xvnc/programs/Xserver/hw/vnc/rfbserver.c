@@ -1768,6 +1768,12 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
             dev.valuators[3].rangeCenter = dev.valuators[3].rangeMax / 2;
           }
 
+          if (cl->numDevices + 1 > MAXDEVICES) {
+            RFBLOGID("GII device create ERROR: %d devices exceeds max of %d\n",
+                     cl->numDevices + 1, MAXDEVICES);
+            goto sendMessage;
+          }
+
           if (rfbVirtualTablet || AddExtInputDevice(&dev)) {
             memcpy(&cl->devices[cl->numDevices], &dev, sizeof(dev));
             cl->numDevices++;

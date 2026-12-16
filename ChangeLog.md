@@ -41,6 +41,11 @@ specially-crafted viewer with full-control or view-only credentials could
 trigger excessive memory usage in the server by sending one or more extended
 input device create requests with an excessive number of registers.
 
+8. Fixed a buffer overrun in the TurboVNC Server that occurred if a
+specially-crafted viewer with full-control or view-only credentials sent more
+than 256 extended input device create requests when Virtual Tablet Mode was
+enabled.
+
 
 3.3.2
 =====
