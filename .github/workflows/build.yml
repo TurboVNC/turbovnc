@@ -151,7 +151,7 @@ jobs:
         shell: bash
         run: |
           set -x
-          choco install -y InnoSetup
+          choco install -y InnoSetup unzip
           mkdir -p c:/installers
           if [ ! -f c:/installers/libjpeg-turbo-$LJT_VERSION-vc-x64.exe ]; then
             curl -fSL -o c:/installers/libjpeg-turbo-$LJT_VERSION-vc-x64.exe $LJT_URL/libjpeg-turbo-$LJT_VERSION-vc-x64.exe
