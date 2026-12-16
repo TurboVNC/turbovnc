@@ -1648,6 +1648,12 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
             SKIP_OR_CLOSE(msg.giidc.numValuators * sz_rfbGIIValuator, return);
             goto sendMessage;
           }
+          if (msg.giidc.numRegisters > MAX_BUTTONS) {
+            RFBLOGID("GII device create ERROR: %d registers exceeds max of %d\n",
+                     msg.giidc.numRegisters, MAX_BUTTONS);
+            SKIP_OR_CLOSE(msg.giidc.numValuators * sz_rfbGIIValuator, return);
+            goto sendMessage;
+          }
 
           memcpy(&dev.name, msg.giidc.deviceName, 32);
           dev.numButtons = msg.giidc.numButtons;

@@ -108,6 +108,12 @@ password if more than one security type was enabled.
 that occurred if a specially-crafted client sent a WebSocket upgrade request
 without a `Sec-WebSocket-Key` header field.
 
+23. The TurboVNC Server now sets a reasonable limit (256) on the number of
+registers per extended input device.  This fixes an issue whereby a
+specially-crafted viewer with full-control or view-only credentials could
+trigger excessive memory usage in the server by sending one or more extended
+input device create requests with an excessive number of registers.
+
 
 3.2.1
 =====
