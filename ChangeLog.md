@@ -46,6 +46,11 @@ specially-crafted viewer with full-control or view-only credentials sent more
 than 256 extended input device create requests when Virtual Tablet Mode was
 enabled.
 
+9. The TurboVNC Server no longer allows extended input device create or destroy
+requests if `-viewonly` was passed to Xvnc or the viewer authenticated with
+view-only credentials (oversight from 3.3.2[3].)  This further guards against
+issues such as the ones described above.
+
 
 3.3.2
 =====

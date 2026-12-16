@@ -1636,6 +1636,11 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
             return;
           }
 
+          if (rfbViewOnly || cl->viewOnly) {
+            RFBLOGID("NOTICE: Ignoring GII device create request from a view-only client.\n");
+            SKIP_OR_CLOSE(msg.giidc.numValuators * sz_rfbGIIValuator, return);
+            goto sendMessage;
+          }
           if (msg.giidc.numButtons > MAX_BUTTONS) {
             RFBLOGID("GII device create ERROR: %d buttons exceeds max of %d\n",
                      msg.giidc.numButtons, MAX_BUTTONS);
@@ -1808,7 +1813,8 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
             return;
           }
 
-          RemoveExtInputDevice(cl, msg.giidd.deviceOrigin - 1);
+          if (!rfbViewOnly && !cl->viewOnly)
+            RemoveExtInputDevice(cl, msg.giidd.deviceOrigin - 1);
 
           break;
 
