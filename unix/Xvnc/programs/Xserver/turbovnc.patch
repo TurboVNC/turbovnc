@@ -229,11 +229,83 @@ index fd2ceb0..e2f2c27 100644
      if ((status = SyncInitTrigger(client, &pAlarm->trigger, counter, RTCounter,
                                    origmask & XSyncCAAllTrigger)) != Success)
          return status;
+diff --git a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xres.c b/Xserver/Xext/xres.c
+index 7a7aabc..4b31a85 100644
+--- a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xres.c
++++ b/Xserver/Xext/xres.c
+@@ -579,6 +579,8 @@ ProcXResQueryClientIds (ClientPtr client)
+     InitConstructClientIdCtx(&ctx);
+ 
+     REQUEST_AT_LEAST_SIZE(xXResQueryClientIdsReq);
++    if (stuff->numSpecs > UINT32_MAX / sizeof(specs[0]))
++        return BadLength;
+     REQUEST_FIXED_SIZE(xXResQueryClientIdsReq,
+                        stuff->numSpecs * sizeof(specs[0]));
+ 
+@@ -1045,10 +1047,24 @@ SProcXResQueryClientPixmapBytes(ClientPtr client)
+ static int _X_COLD
+ SProcXResQueryClientIds (ClientPtr client)
+ {
++    int i;
++    xXResClientIdSpec *specs;
++
+     REQUEST(xXResQueryClientIdsReq);
+ 
+     REQUEST_AT_LEAST_SIZE (xXResQueryClientIdsReq);
+     swapl(&stuff->numSpecs);
++    if (stuff->numSpecs > UINT32_MAX / sizeof(*specs))
++        return BadLength;
++    REQUEST_FIXED_SIZE(xXResQueryClientIdsReq,
++                       stuff->numSpecs * sizeof(xXResClientIdSpec));
++
++    specs = (xXResClientIdSpec *) (stuff + 1);
++    for (i = 0; i < stuff->numSpecs; i++) {
++        swapl(&specs[i].client);
++        swapl(&specs[i].mask);
++    }
++
+     return ProcXResQueryClientIds(client);
+ }
+ 
+@@ -1064,6 +1080,8 @@ SProcXResQueryResourceBytes (ClientPtr client)
+ 
+     REQUEST_AT_LEAST_SIZE(xXResQueryResourceBytesReq);
+     swapl(&stuff->numSpecs);
++    if (stuff->numSpecs > UINT32_MAX / sizeof(specs[0]))
++        return BadLength;
+     REQUEST_FIXED_SIZE(xXResQueryResourceBytesReq,
+                        stuff->numSpecs * sizeof(specs[0]));
+ 
 diff --git a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xtest.c b/Xserver/Xext/xtest.c
-index 38b8012..bf11789 100644
+index 38b8012..2efea7a 100644
 --- a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xtest.c
 +++ b/Xserver/Xext/xtest.c
-@@ -501,10 +501,11 @@ XTestSwapFakeInput(ClientPtr client, xReq * req)
+@@ -256,6 +256,12 @@ ProcXTestFakeInput(ClientPtr client)
+                 client->errorValue = dv->first_valuator;
+                 return BadValue;
+             }
++            if (!dv->num_valuators || dv->num_valuators > 6 ||
++                base + dv->num_valuators > dev->valuator->numAxes ||
++                base + dv->num_valuators > MAX_VALUATORS) {
++                client->errorValue = dv->num_valuators;
++                return BadValue;
++            }
+             switch (dv->num_valuators) {
+             case 6:
+                 valuators[base + 5] = dv->valuator5;
+@@ -277,11 +283,6 @@ ProcXTestFakeInput(ClientPtr client)
+ 
+             base += dv->num_valuators;
+             numValuators += dv->num_valuators;
+-
+-            if (firstValuator + numValuators > dev->valuator->numAxes) {
+-                client->errorValue = dv->num_valuators;
+-                return BadValue;
+-            }
+         }
+         type = type - XI_DeviceKeyPress + KeyPress;
+ 
+@@ -501,10 +502,11 @@ XTestSwapFakeInput(ClientPtr client, xReq * req)
  
      nev = ((req->length << 2) - sizeof(xReq)) / sizeof(xEvent);
      for (ev = (xEvent *) &req[1]; --nev >= 0; ev++) {
@@ -247,6 +319,41 @@ index 38b8012..bf11789 100644
              client->errorValue = ev->u.u.type;
              return BadValue;
          }
+diff --git a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xvdisp.c b/Xserver/Xext/xvdisp.c
+index 5232b37..8220577 100644
+--- a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xvdisp.c
++++ b/Xserver/Xext/xvdisp.c
+@@ -853,6 +853,9 @@ ProcXvPutImage(ClientPtr client)
+     height = stuff->height;
+     size = (*pPort->pAdaptor->ddQueryImageAttributes) (pPort, pImage, &width,
+                                                        &height, NULL, NULL);
++    if (size < 0)
++        return BadValue;
++
+     size += sizeof(xvPutImageReq);
+     size = bytes_to_int32(size);
+ 
+@@ -919,7 +922,8 @@ ProcXvShmPutImage(ClientPtr client)
+     size_needed = (*pPort->pAdaptor->ddQueryImageAttributes) (pPort, pImage,
+                                                               &width, &height,
+                                                               NULL, NULL);
+-    if ((size_needed + stuff->offset) > shmdesc->size)
++    if (size_needed < 0 || stuff->offset > shmdesc->size ||
++        (unsigned long) size_needed > shmdesc->size - stuff->offset)
+         return BadAccess;
+ 
+     if ((width < stuff->width) || (height < stuff->height))
+@@ -1002,6 +1006,10 @@ ProcXvQueryImageAttributes(ClientPtr client)
+     size = (*pPort->pAdaptor->ddQueryImageAttributes) (pPort, pImage,
+                                                        &width, &height, offsets,
+                                                        pitches);
++    if (size < 0) {
++        free(offsets);
++        return BadValue;
++    }
+ 
+     rep = (xvQueryImageAttributesReply) {
+         .type = X_Reply,
 diff --git a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xvmain.c b/Xserver/Xext/xvmain.c
 index c520c7d..5f4c174 100644
 --- a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xext/xvmain.c
@@ -301,7 +408,7 @@ index 659816a..1930089 100644
          memcpy(to->button->labels, from->button->labels,
                 from->button->numButtons * sizeof(Atom));
 diff --git a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xi/xibarriers.c b/Xserver/Xi/xibarriers.c
-index 1926762..d676ce6 100644
+index 1926762..6b609e4 100644
 --- a/xserver-dbf6d1c24a00a1f598756c71028876ff2b3db17f/Xi/xibarriers.c
 +++ b/Xserver/Xi/xibarriers.c
 @@ -129,14 +129,15 @@ static void FreePointerBarrierClient(struct PointerBarrierClient *c)
@@ -339,7 +446,7 @@ index 1926762..d676ce6 100644
      DeviceIntPtr master;
  
 +    /* We cannot know how many events are available in *events, but
-+     * we know it all DDX very protbably allocated them with
++     * we know that all DDX very probably allocated them with
 +     * GetMaximumEventsNum() and fill_pointer_events() may have added one.
 +     *
 +     * Let's cap at a maximum of 64 barrier events which is way more than
@@ -414,14 +521,9 @@ index 1926762..d676ce6 100644
          pbd->seen = FALSE;
          if (!pbd->hit)
              continue;
-@@ -493,29 +517,31 @@ input_constrain_cursor(DeviceIntPtr dev, ScreenPtr screen,
-             continue;
+@@ -494,25 +518,27 @@ input_constrain_cursor(DeviceIntPtr dev, ScreenPtr screen,
  
          pbd->hit = FALSE;
-+        pbd->last_timestamp = ms;
-+        /* If we've left the hit box, this is the
-+         * start of a new event ID. */
-+        pbd->barrier_event_id++;
  
 -        ev.type = ET_BarrierLeave;
 +        if (*nevents < MAX_BARRIER_EVENTS) {
@@ -456,12 +558,10 @@ index 1926762..d676ce6 100644
 +            *nevents += 1;
 +        }
  
--        /* If we've left the hit box, this is the
--         * start of a new event ID. */
--        pbd->barrier_event_id++;
-     }
- 
-  out:
++        pbd->last_timestamp = ms;
+         /* If we've left the hit box, this is the
+          * start of a new event ID. */
+         pbd->barrier_event_id++;
 @@ -547,8 +573,10 @@ CreatePointerBarrierClient(ClientPtr client,
      int size;
      int i;
@@ -473,7 +573,7 @@ index 1926762..d676ce6 100644
  
      size = sizeof(*ret) + sizeof(DeviceIntPtr) * stuff->num_devices;
      ret = malloc(size);
-@@ -568,6 +596,16 @@ CreatePointerBarrierClient(ClientPtr client,
+@@ -568,6 +596,18 @@ CreatePointerBarrierClient(ClientPtr client,
      screen = pWin->drawable.pScreen;
      cs = GetBarrierScreen(screen);
  
@@ -483,14 +583,16 @@ index 1926762..d676ce6 100644
 +     * function */
 +    xorg_list_for_each_entry(counter, &cs->barriers, entry) {
 +        nbarriers++;
-+        if (nbarriers >= 32)
-+            return BadAlloc;
++        if (nbarriers >= 32) {
++            err = BadAlloc;
++            goto error;
++        }
 +    }
 +
      ret->screen = screen;
      ret->window = stuff->window;
      ret->num_devices = stuff->num_devices;
-@@ -679,6 +717,9 @@ BarrierFreeBarrier(void *data, XID id)
+@@ -679,6 +719,9 @@ BarrierFreeBarrier(void *data, XID id)
              continue;
  
          pbd = GetBarrierDevice(c, dev->id);
@@ -500,7 +602,7 @@ index 1926762..d676ce6 100644
          if (!pbd->hit)
              continue;
  
-@@ -738,6 +779,8 @@ static void remove_master_func(void *res, XID id, void *devid)
+@@ -738,6 +781,8 @@ static void remove_master_func(void *res, XID id, void *devid)
      barrier = container_of(b, struct PointerBarrierClient, barrier);
  
      pbd = GetBarrierDevice(barrier, *deviceid);
@@ -509,7 +611,7 @@ index 1926762..d676ce6 100644
  
      if (pbd->hit) {
          BarrierEvent ev = {
-@@ -903,6 +946,10 @@ ProcXIBarrierReleasePointer(ClientPtr client)
+@@ -903,6 +948,10 @@ ProcXIBarrierReleasePointer(ClientPtr client)
          barrier = container_of(b, struct PointerBarrierClient, barrier);
  
          pbd = GetBarrierDevice(barrier, dev->id);
