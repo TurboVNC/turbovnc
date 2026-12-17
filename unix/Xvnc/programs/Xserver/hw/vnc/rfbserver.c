@@ -1600,6 +1600,13 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
             RFBLOGID("    Buttons: %d\n", msg.giidc.numButtons);
           }
 
+          if (msg.giidc.numValuators > MAX_VALUATORS) {
+            RFBLOGID("GII device create ERROR: %d valuators exceeds max of %d\n",
+                     msg.giidc.numValuators, MAX_VALUATORS);
+            rfbCloseClient(cl);
+            return;
+          }
+
           if (msg.giidc.length != sz_rfbGIIDeviceCreateMsg - 4 +
               msg.giidc.numValuators * sz_rfbGIIValuator) {
             RFBLOGID("ERROR: Malformed GII device create message\n");
@@ -1615,12 +1622,6 @@ static void rfbProcessClientNormalMessage(rfbClientPtr cl)
           if (msg.giidc.numButtons > MAX_BUTTONS) {
             RFBLOGID("GII device create ERROR: %d buttons exceeds max of %d\n",
                      msg.giidc.numButtons, MAX_BUTTONS);
-            SKIP_OR_CLOSE(msg.giidc.numValuators * sz_rfbGIIValuator, return);
-            goto sendMessage;
-          }
-          if (msg.giidc.numValuators > MAX_VALUATORS) {
-            RFBLOGID("GII device create ERROR: %d valuators exceeds max of %d\n",
-                     msg.giidc.numValuators, MAX_VALUATORS);
             SKIP_OR_CLOSE(msg.giidc.numValuators * sz_rfbGIIValuator, return);
             goto sendMessage;
           }
