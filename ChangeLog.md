@@ -31,29 +31,30 @@ erroneously attempt to specify a non-existent or incomplete VNC password file
 using the `-rfbauth` argument to Xvnc, which caused Xvnc to accept a blank VNC
 password if more than one security type was enabled.
 
-6. Fixed a NULL dereference and subsequent segfault in the TurboVNC Server that
-occurred if a specially-crafted client sent a WebSocket upgrade request without
-a `Sec-WebSocket-Key` header field.
+6. Fixed a NULL dereference and subsequent segfault (CVE-2026-154817) in the
+TurboVNC Server that occurred if a specially-crafted client sent a WebSocket
+upgrade request without a `Sec-WebSocket-Key` header field.
 
 7. The TurboVNC Server now sets a reasonable limit (256) on the number of
-registers per extended input device.  This fixes an issue whereby a
-specially-crafted viewer with full-control or view-only credentials could
-trigger excessive memory usage in the server by sending one or more extended
-input device create requests with an excessive number of registers.
+registers per extended input device.  This fixes an issue (CVE-2026-154819)
+whereby a specially-crafted viewer with full-control or view-only credentials
+could trigger excessive memory usage in the server by sending one or more
+extended input device create requests with an excessive number of registers.
 
-8. Fixed a buffer overrun in the TurboVNC Server that occurred if a
-specially-crafted viewer with full-control or view-only credentials sent more
-than 256 extended input device create requests when Virtual Tablet Mode was
-enabled.
+8. Fixed a buffer overrun (CVE-2026-154816) in the TurboVNC Server that
+occurred if a specially-crafted viewer with full-control or view-only
+credentials sent more than 256 extended input device create requests when
+Virtual Tablet Mode was enabled.
 
 9. The TurboVNC Server no longer allows extended input device create or destroy
 requests if `-viewonly` was passed to Xvnc or the viewer authenticated with
 view-only credentials (oversight from 3.3.2[3].)  This further guards against
 issues such as the ones described above.
 
-10. Fixed a memory allocation failure in the TurboVNC Server that occurred if a
-specially-crafted viewer with full-control or view-only credentials sent an
-extended input device create request with an excessive number of valuators.
+10. Fixed a memory allocation failure (CVE-2026-154818) in the TurboVNC Server
+that occurred if a specially-crafted viewer with full-control or view-only
+credentials sent an extended input device create request with an excessive
+number of valuators.
 
 
 3.3.2
