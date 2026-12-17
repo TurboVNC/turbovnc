@@ -56,6 +56,10 @@ that occurred if a specially-crafted viewer with full-control or view-only
 credentials sent an extended input device create request with an excessive
 number of valuators.
 
+11. The TurboVNC Server now includes various security fixes (CVE-2026-109092,
+CVE-2026-109093, CVE-2026-109094, CVE-2026-109096, CVE-2026-109903, and
+CVE-2026-109904) from the xorg-server 21.1.x code base.
+
 
 3.3.2
 =====
