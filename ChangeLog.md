@@ -217,6 +217,10 @@ specially-crafted viewer with full-control or view-only credentials sent more
 than 256 extended input device create requests when Virtual Tablet Mode was
 enabled.
 
+45. Fixed a memory allocation failure in the TurboVNC Server that occurred if a
+specially-crafted viewer with full-control or view-only credentials sent an
+extended input device create request with an excessive number of valuators.
+
 
 3.0.3
 =====
